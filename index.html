@@ -15,6 +15,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--bg);background-image:linear-gradient(var(--line) 2px,transparent 2px),linear-gradient(90deg,var(--line) 2px,transparent 2px);background-size:24px 24px;color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif;overflow:hidden;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -147,6 +148,28 @@ body.ref #ref{display:flex}
   </div>
   <div id="rlist"></div>
 </section>
+
+<style>
+/* phone on its side: bars share one row, editor and output side by side */
+@media (orientation:landscape) and (max-height:540px){
+body{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr)}
+claude-header{grid-column:1;grid-row:1;padding:6px 8px 4px 12px}
+.tabs{grid-column:2;grid-row:1;margin:6px 12px 4px 0;align-self:center;min-width:280px}
+.tabs button{min-height:38px}
+.btn{min-height:40px}
+.keys{grid-column:1/-1;grid-row:2;padding:2px 12px 6px}
+.keys button{height:36px}
+.ed{grid-column:1;grid-row:3;margin:0 10px 10px 12px;min-height:0;box-shadow:3px 3px 0 var(--ink)}
+.out,.out.big,.out.min{grid-column:2;grid-row:3;height:auto;width:42vw;margin:0 12px 10px 0;box-shadow:3px 3px 0 var(--ink)}
+.out.big{width:58vw}
+.out.min #log{display:block}.out.min .inrow.on{display:flex}
+#ref{grid-column:1/-1;grid-row:2/4;margin:0 12px 10px}
+#ref .rtop{display:flex;gap:10px;align-items:center;padding:6px 10px}
+#ref .rtop input{flex:0 0 38%;min-height:40px}
+#ref .cats{padding:0;flex:1}
+.card{max-height:94%}
+}
+</style>
 
 <style>
 .sheet{position:fixed;inset:0;background:rgba(10,12,20,.55);display:none;align-items:flex-end;justify-content:center;z-index:5}
@@ -839,7 +862,7 @@ function goLine(n) {
 }
 $("clearBtn").onclick = () => { log.textContent = ""; };
 const sizes = ["", "big", "min"]; let si = 0;
-$("sizeBtn").onclick = () => { si = (si + 1) % 3; $("out").className = "out " + sizes[si]; $("sizeBtn").textContent = si === 1 ? "▼" : si === 2 ? "▲" : "▲"; };
+$("sizeBtn").onclick = () => { si = (si + 1) % (matchMedia("(orientation:landscape) and (max-height:540px)").matches ? 2 : 3); $("out").className = "out " + sizes[si]; $("sizeBtn").textContent = si === 1 ? "▼" : si === 2 ? "▲" : "▲"; };
 function openOut() { if (si === 2) { si = 0; $("out").className = "out"; } }
 
 /* ---------- running ---------- */
